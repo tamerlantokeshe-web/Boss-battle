@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boss Battle</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101014;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.game {
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 27px;
+    margin-top: 20px;
+}
+
+.coins {
+    background: #1c1c24;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 25px 0;
+    font-size: 18px;
+}
+
+.boss {
+    background: #1c1c24;
+    border-radius: 18px;
+    padding: 30px 20px;
+    margin-bottom: 20px;
+}
+
+.boss-icon {
+    font-size: 85px;
+    margin-bottom: 15px;
+}
+
+.hp-text {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.hp-bar {
+    height: 14px;
+    background: #383840;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.hp-fill {
+    height: 100%;
+    width: 100%;
+    background: #e74747;
+    transition: width 0.3s;
+}
+
+.stats {
+    background: #1c1c24;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    line-height: 2;
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: 0.2s;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+.attack {
+    background: #e74747;
+    color: white;
+}
+
+.shop {
+    background: #30303d;
+    color: white;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.message {
+    color: #aaa;
+    margin-top: 15px;
+    min-height: 24px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <h1>⚔️ BOSS BATTLE</h1>
+
+    <div class="coins">
+        🪙 Монеты: <span id="coins">0</span>
+    </div>
+
+    <div class="boss">
+        <div class="boss-icon" id="bossIcon">👹</div>
+
+        <h2>Тёмный босс</h2>
+
+        <div class="hp-text">
+            HP: <span id="hp">100</span> / 100
+        </div>
+
+        <div class="hp-bar">
+            <div class="hp-fill" id="hpFill"></div>
+        </div>
+    </div>
+
+    <div class="stats">
+        ⚔️ Урон: <span id="damage">10</span><br>
+        🗡️ Улучшения: <span id="swords">0</span>
+    </div>
+
+    <button class="attack" id="attackBtn" onclick="attack()">
+        ⚔️ Атака
+    </button>
+
+    <button class="shop" id="shopBtn" onclick="buySword()">
+        🗡️ Купить меч — 50 монет (+5 урона)
+    </button>
+
+    <div class="message" id="message">
+        Победи босса и получи награду!
+    </div>
+
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+    tg.ready();
+    tg.expand();
+}
+
+let hp = 100;
+let coins = 0;
+let damage = 10;
+let swords = 0;
+let defeated = false;
+
+function update() {
+    document.getElementById("hp").textContent = hp;
+    document.getElementById("coins").textContent = coins;
+    document.getElementById("damage").textContent = damage;
+    document.getElementById("swords").textContent = swords;
+
+    document.getElementById("hpFill").style.width =
+        hp + "%";
+
+    document.getElementById("attackBtn").disabled =
+        defeated;
+
+    document.getElementById("shopBtn").disabled =
+        coins < 50;
+}
+
+function attack() {
+    if (defeated) return;
+
+    hp = Math.max(0, hp - damage);
+
+    if (hp <= 0) {
+        defeated = true;
+        coins += 20;
+
+        document.getElementById("bossIcon").textContent = "💀";
+        document.getElementById("message").textContent =
+            "🎉 Босс побеждён! +20 монет";
+
+    } else {
+        document.getElementById("message").textContent =
+            "Ты нанёс " + damage + " урона!";
+    }
+
+    update();
+}
+
+function buySword() {
+    if (coins < 50) {
+        document.getElementById("message").textContent =
+            "Недостаточно монет!";
+        return;
+    }
+
+    coins -= 50;
+    damage += 5;
+    swords++;
+
+    document.getElementById("message").textContent =
+        "🗡️ Меч куплен! Урон увеличен на 5.";
+
+    update();
+}
+
+update();
+</script>
+
+</body>
+</html>
